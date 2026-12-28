@@ -4,6 +4,19 @@
 
 ## English
 
+This removes the restrictions. It does **not** delete the account: it becomes a normal Fedora account, and its files are kept.
+
+| After uninstalling | |
+|---|---|
+| Automatic login | Turned off |
+| Settings, terminal and other applications | Available again |
+| Large buttons | Gone |
+| The account and its files | Kept |
+
+To delete the account as well, see [the last section](#delete-the-account).
+
+### Remove the restrictions
+
 From your administrator account. Replace `camille` with the name of the simplified account, then run the commands one at a time.
 
 ```bash
@@ -29,7 +42,7 @@ sudo rm /etc/firefox/policies/policies.json
 sudo mv "/home/$ACCOUNT/.local/share/applications" "/home/$ACCOUNT/.local/share/applications.old"
 ```
 
-Then restart. The account and its files are kept.
+Then restart.
 
 These stay in place and cause no harm: the button bar (turned off), automatic updates and the computer's name. If you installed automatic Wi-Fi switching:
 
@@ -37,7 +50,30 @@ These stay in place and cause no harm: the button bar (turned off), automatic up
 sudo systemctl disable --now wifi-auto.timer
 ```
 
+### Delete the account
+
+**This permanently deletes the account and all its files:** texts, screenshots, downloads. Copy what you want to keep first.
+
+Remove the restrictions, restart, then from your administrator account:
+
+```bash
+sudo userdel -r camille
+```
+
 ## Français
+
+Cette procédure enlève les blocages. Elle ne supprime **pas** le compte : il redevient un compte Fedora normal, et ses fichiers sont conservés.
+
+| Après la désinstallation | |
+|---|---|
+| Ouverture automatique de la session | Désactivée |
+| Paramètres, terminal et autres applications | De nouveau accessibles |
+| Gros boutons | Enlevés |
+| Le compte et ses fichiers | Conservés |
+
+Pour supprimer aussi le compte, va à [la dernière partie](#supprimer-le-compte).
+
+### Enlever les blocages
 
 Depuis ton compte administrateur. Remplace `camille` par le nom du compte simplifié, puis lance les commandes une par une.
 
@@ -64,10 +100,20 @@ sudo rm /etc/firefox/policies/policies.json
 sudo mv "/home/$ACCOUNT/.local/share/applications" "/home/$ACCOUNT/.local/share/applications.old"
 ```
 
-Redémarre ensuite. Le compte et ses fichiers sont conservés.
+Redémarre ensuite.
 
 Restent en place, sans effet gênant : la barre (désactivée), les mises à jour automatiques et le nom de l'ordinateur. Si tu as installé le changement automatique de Wi-Fi :
 
 ```bash
 sudo systemctl disable --now wifi-auto.timer
+```
+
+### Supprimer le compte
+
+**Cette commande supprime définitivement le compte et tous ses fichiers :** textes, captures d'écran, téléchargements. Copie d'abord ce que tu veux garder.
+
+Enlève les blocages, redémarre, puis depuis ton compte administrateur :
+
+```bash
+sudo userdel -r camille
 ```
