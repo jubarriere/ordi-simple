@@ -29,7 +29,7 @@ It is a single script for Fedora Workstation (GNOME). The code is in English. Wh
 - Hides and blocks Settings, the terminal, the software store and system tools.
 - Hides Firefox's settings and menus, and blocks ads.
 - Installs security updates on its own.
-- Switches to the best home Wi-Fi on its own when the signal gets weak (optional script).
+- Switches to the best home Wi-Fi on its own when the signal gets weak ([optional](#automatic-wi-fi-switching-optional)).
 - Fixes the very slow startup seen on some Chromebooks ([details](docs/chromebook.md#very-slow-startup)).
 - Keeps a normal administrator account for you.
 
@@ -56,12 +56,6 @@ sudo bash install.sh
 ```
 
 Fill in `config.sh` as explained in [Configuration](#configuration) before running the last command. Then restart.
-
-To let the computer switch between several home Wi-Fi networks on its own (optional):
-
-```bash
-sudo bash wifi/install-wifi.sh
-```
 
 ## Configuration
 
@@ -116,6 +110,26 @@ If you only changed the bookmarks, `sudo bash install.sh firefox` is enough. Kee
 | Search engine | `SearchEngines` in `firefox/policies.json` |
 
 Then run `sudo bash install.sh` again and restart.
+
+## Automatic Wi-Fi switching (optional)
+
+My grandmother has two Wi-Fi networks at home: her internet box, and a repeater in another room, **with a different name**. A computer usually stays on the network it is connected to, even when the signal becomes very weak. She would have had to open the settings and choose the other network herself.
+
+This script does it for her:
+
+- It checks the signal every minute.
+- If the signal is weak (below 45%) and another saved network is much stronger (at least 20 points more), it switches.
+- Otherwise it changes nothing, so the connection does not keep jumping from one network to the other.
+
+To install it:
+
+```bash
+sudo bash wifi/install-wifi.sh
+```
+
+It asks for the exact name and password of each network. You can do this in advance, away from the house. The passwords stay on the computer.
+
+You do not need it if your box and repeater share the same network name: the computer already switches on its own.
 
 ## Getting back to your account
 

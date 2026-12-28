@@ -29,7 +29,7 @@ C'est un seul script, pour Fedora Workstation (GNOME). Le code est en anglais. C
 - Cache et bloque les Paramètres, le terminal, la logithèque et les outils système.
 - Cache les réglages et les menus de Firefox, et bloque la publicité.
 - Installe seul les mises à jour de sécurité.
-- Passe tout seul sur le meilleur Wi-Fi de la maison quand le signal devient faible (script facultatif).
+- Passe tout seul sur le meilleur Wi-Fi de la maison quand le signal devient faible ([facultatif](#changement-automatique-de-wi-fi-facultatif)).
 - Corrige le démarrage très lent de certains Chromebooks ([détails](chromebook.md#démarrage-très-lent)).
 - Garde un compte administrateur normal pour toi.
 
@@ -56,12 +56,6 @@ sudo bash install.sh
 ```
 
 Remplis `config.sh` comme expliqué dans [Configurer](#configurer) avant de lancer la dernière commande. Redémarre ensuite.
-
-Pour que l'ordinateur passe tout seul d'un Wi-Fi de la maison à l'autre (facultatif) :
-
-```bash
-sudo bash wifi/install-wifi.sh
-```
 
 ## Configurer
 
@@ -116,6 +110,26 @@ Si tu as seulement changé les favoris, `sudo bash install.sh firefox` suffit. G
 | Le moteur de recherche | `SearchEngines` dans `firefox/policies.json` |
 
 Relance ensuite `sudo bash install.sh` et redémarre.
+
+## Changement automatique de Wi-Fi (facultatif)
+
+Ma grand-mère a deux Wi-Fi chez elle : celui de sa box, et celui d'un répéteur dans une autre pièce, **qui n'a pas le même nom**. En général, un ordinateur reste sur le réseau auquel il est connecté, même quand le signal devient très faible. Elle aurait dû ouvrir les réglages et choisir l'autre réseau elle-même.
+
+Ce script le fait à sa place :
+
+- Il vérifie le signal chaque minute.
+- Si le signal est faible (moins de 45 %) et qu'un autre réseau enregistré est nettement meilleur (au moins 20 points de plus), il change de réseau.
+- Sinon, il ne touche à rien, pour que la connexion ne saute pas sans arrêt d'un réseau à l'autre.
+
+Pour l'installer :
+
+```bash
+sudo bash wifi/install-wifi.sh
+```
+
+Il demande le nom exact et le mot de passe de chaque réseau. Tu peux le faire à l'avance, sans être sur place. Les mots de passe restent sur l'ordinateur.
+
+Inutile si la box et le répéteur ont le même nom de réseau : l'ordinateur passe déjà de l'un à l'autre tout seul.
 
 ## Revenir sur ton compte
 
