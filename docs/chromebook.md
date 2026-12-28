@@ -27,6 +27,19 @@ On this model, you turn off write protection by unplugging the battery. iFixit s
 
 You need a JIS #00 precision screwdriver and a plastic opening tool. Do not use metal tools near the battery.
 
+### No sound
+
+On the Asus CX1500CKA, there was no sound after installing Fedora. The [chromebook-linux-audio](https://github.com/WeirdTreeThing/chromebook-linux-audio) script fixed it:
+
+```bash
+sudo dnf install -y git
+git clone --depth 1 https://github.com/WeirdTreeThing/chromebook-linux-audio
+cd chromebook-linux-audio
+./setup-audio
+```
+
+Choose "Install audio fixes", then restart. **If it offers AVS, refuse:** on some Chromebooks it can damage the speakers. Start with the volume at its lowest.
+
 ### Very slow startup
 
 On the Asus CX1500CKA, Fedora waited twice for about 45 seconds for the TPM chip, which does not respond. Measured startup: **1 min 48 before the fix, 25 seconds after.**
@@ -69,6 +82,19 @@ Sur ce modèle, on désactive la protection en écriture en débranchant la batt
 5. Quand c'est fini, éteins, débranche le chargeur et rebranche la batterie.
 
 Il faut un tournevis de précision JIS #00 et un outil d'ouverture en plastique. N'utilise pas d'outil en métal près de la batterie.
+
+### Pas de son
+
+Sur l'Asus CX1500CKA, il n'y avait pas de son après l'installation de Fedora. Le script [chromebook-linux-audio](https://github.com/WeirdTreeThing/chromebook-linux-audio) a réglé le problème :
+
+```bash
+sudo dnf install -y git
+git clone --depth 1 https://github.com/WeirdTreeThing/chromebook-linux-audio
+cd chromebook-linux-audio
+./setup-audio
+```
+
+Choisis « Install audio fixes », puis redémarre. **S'il propose AVS, refuse :** sur certains Chromebooks, ça peut abîmer les haut-parleurs. Commence avec le volume au plus bas.
 
 ### Démarrage très lent
 

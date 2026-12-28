@@ -1,8 +1,15 @@
+/* BEM naming: block__element--modifier */
+
+/* Block: bar at the bottom of the screen */
 .os-bar { background-color: #17222c; padding: 6px 12px; spacing: 4px; }
-.os-button { padding: 6px 10px; border-radius: 18px; }
-.os-button:hover, .os-button:focus { background-color: #3a4a58; }
-.os-muted, .os-muted:hover { background-color: #a3271f; }
+.os-bar__button { padding: 6px 10px; border-radius: 18px; }
+.os-bar__button:hover, .os-bar__button:focus { background-color: #3a4a58; }
+.os-bar__button--muted, .os-bar__button--muted:hover { background-color: #a3271f; }
+.os-bar__label { color: #ffffff; font-size: 17px; font-weight: bold; padding-top: 4px; }
+
+/* Block: date and weather at the top of the screen */
 .os-date { color: #ffffff; font-size: 17px; font-weight: bold; padding: 0 12px; }
+
+/* Block: message below the top bar */
 .os-alert { background-color: #b3261e; color: #ffffff; font-size: 24px; font-weight: bold; padding: 14px; }
-.os-ok { background-color: #1f6b45; }
-.os-label { color: #ffffff; font-size: 17px; font-weight: bold; padding-top: 4px; }
+.os-alert--success { background-color: #1f6b45; }

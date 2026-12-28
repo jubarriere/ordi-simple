@@ -148,7 +148,7 @@ export default class Bar extends Extension {
     if (!b) return;
     b.label.text = muted ? 'Remettre le son' : 'Couper le son';
     b.button.accessible_name = b.label.text;
-    if (muted) b.button.add_style_class_name('os-muted'); else b.button.remove_style_class_name('os-muted');
+    if (muted) b.button.add_style_class_name('os-bar__button--muted'); else b.button.remove_style_class_name('os-bar__button--muted');
   }
 
   // Large red message when the charger must be plugged in
@@ -192,9 +192,9 @@ export default class Bar extends Extension {
     box.add_child(new St.Icon({
       gicon: Gio.icon_new_for_string(`${this.path}/${b.icon}.svg`),
       icon_size: 68, x_align: Clutter.ActorAlign.CENTER}));
-    const label = new St.Label({text: b.label, style_class: 'os-label', x_align: Clutter.ActorAlign.CENTER});
+    const label = new St.Label({text: b.label, style_class: 'os-bar__label', x_align: Clutter.ActorAlign.CENTER});
     box.add_child(label);
-    const button = new St.Button({style_class: 'os-button', child: box, can_focus: true,
+    const button = new St.Button({style_class: 'os-bar__button', child: box, can_focus: true,
       accessible_name: b.label, x_expand: true, x_align: Clutter.ActorAlign.CENTER});
     button.connect('clicked', () => this._open(b));
     if (b.muted) this._muteButton = {button, label};
@@ -259,7 +259,7 @@ export default class Bar extends Extension {
     if (!this._bar) return;
     this._info?.destroy();
     const m = Main.layoutManager.primaryMonitor;
-    const info = new St.BoxLayout({style_class: ok ? 'os-alert os-ok' : 'os-alert'});
+    const info = new St.BoxLayout({style_class: ok ? 'os-alert os-alert--success' : 'os-alert'});
     info.add_child(new St.Label({text: text, x_expand: true, x_align: Clutter.ActorAlign.CENTER}));
     Main.layoutManager.addChrome(info, {affectsStruts: false});
     info.set_width(m.width);

@@ -6,7 +6,16 @@
 
 ![The desktop: large buttons at the bottom, date and weather at the top](docs/screenshots/desktop.png)
 
-My grandmother kept getting stuck in the settings of her computer. She only needs a few things: browse the web, read her mail, write, and find her files. So I turned a Chromebook into a computer that does exactly that, and nothing that can be broken by accident.
+My grandmother only needs a few things from a computer: browse the web, read her mail, write, and find her files. So I turned her Chromebook into a computer that does exactly that, and nothing that can be broken by accident.
+
+## Why not keep ChromeOS?
+
+ChromeOS was difficult for her:
+
+- **It is built around a Google account.** She did not want anything from Google, and one forgotten password was enough to lock her out of her own computer.
+- **The settings are always within reach.** She would open them, change something, and not know how to go back. She even turned on parental controls on her own account by accident.
+
+Here there is no online account to open the computer, and no settings to get lost in.
 
 It is a single script for Fedora Workstation (GNOME). The code is in English. What appears on her screen is in French.
 
@@ -14,6 +23,7 @@ It is a single script for Fedora Workstation (GNOME). The code is in English. Wh
 
 - Starts straight into her session, with no password to type.
 - Shows large buttons at the bottom of the screen: Internet, Mail, Write, My files, Screenshot, sound, and Shut down.
+- Takes a screenshot in one click. She likes taking them, so she gets a button instead of a keyboard shortcut to remember. The picture goes straight to "My files", named with the date and time, and a message confirms it.
 - Shows the full date, the time and the weather in Paris at the top.
 - Opens every window full screen. Clicking a button brings the window back instead of opening a second one.
 - Hides and blocks Settings, the terminal, the software store and system tools.
@@ -119,6 +129,20 @@ Press `Ctrl + Alt + Delete` and log out. On the login screen, click "Not listed?
 - It prevents accidents. It is not protection against someone who wants to get around it.
 - The session opens without a password, so anyone near the computer can read the files and mail.
 - The interface is only available in French.
+
+## What's next: version 2
+
+Version 2 is being designed. I drew two versions and showed them to my grandmother: one that looks like a regular desktop, and one in large format, with a few big buttons on each screen. **She preferred the large format**, so that is the one I am building.
+
+Planned:
+
+- A home screen with her photos, files, games and applications.
+- A simple mail screen connected to her address, instead of the full mail website.
+- A help button that sends me an email with a picture of her screen.
+- A clear message when the internet box is unplugged.
+- The same interface on her tablet.
+
+None of this is in the current version yet.
 
 ## What's inside
 

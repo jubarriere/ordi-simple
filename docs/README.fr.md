@@ -6,7 +6,16 @@
 
 ![Le bureau : gros boutons en bas, date et météo en haut](screenshots/desktop.png)
 
-Ma grand-mère se retrouvait régulièrement bloquée dans les réglages de son ordinateur. Elle n'a besoin que de quelques choses : aller sur Internet, lire son courrier, écrire et retrouver ses fichiers. J'ai donc transformé un Chromebook en ordinateur qui fait exactement ça, et rien qui puisse se dérégler par accident.
+Ma grand-mère a besoin de peu de choses sur un ordinateur : aller sur Internet, lire son courrier, écrire et retrouver ses fichiers. J'ai donc transformé son Chromebook en ordinateur qui fait exactement ça, et rien qui puisse se dérégler par accident.
+
+## Pourquoi ne pas garder ChromeOS ?
+
+ChromeOS était difficile pour elle :
+
+- **Tout repose sur un compte Google.** Elle ne voulait rien de Google, et un mot de passe oublié suffisait à la bloquer hors de son propre ordinateur.
+- **Les réglages sont toujours à portée de clic.** Elle les ouvrait, changeait quelque chose et ne savait plus revenir en arrière. Elle a même activé un contrôle parental sur son propre compte sans le vouloir.
+
+Ici, il n'y a aucun compte en ligne pour ouvrir l'ordinateur, et pas de réglages où se perdre.
 
 C'est un seul script, pour Fedora Workstation (GNOME). Le code est en anglais. Ce qui s'affiche sur son écran est en français.
 
@@ -14,6 +23,7 @@ C'est un seul script, pour Fedora Workstation (GNOME). Le code est en anglais. C
 
 - Démarre directement dans sa session, sans mot de passe à taper.
 - Affiche de gros boutons en bas de l'écran : Internet, Courrier, Écrire, Mes fichiers, Capture, le son et Éteindre.
+- Fait une capture d'écran en un clic. Elle aime bien en faire : elle a donc un bouton, plutôt qu'un raccourci clavier à retenir. L'image va directement dans « Mes fichiers », avec la date et l'heure dans son nom, et un message le confirme.
 - Affiche en haut la date complète, l'heure et la météo de Paris.
 - Ouvre chaque fenêtre en plein écran. Recliquer sur un bouton ramène la fenêtre au lieu d'en ouvrir une deuxième.
 - Cache et bloque les Paramètres, le terminal, la logithèque et les outils système.
@@ -118,6 +128,20 @@ Fais `Ctrl + Alt + Suppr` et ferme la session. Sur l'écran de connexion, clique
 - Une mise à jour de GNOME peut casser la barre de boutons.
 - Ça évite les accidents. Ça ne protège pas contre quelqu'un qui veut contourner les blocages.
 - La session s'ouvre sans mot de passe : toute personne près de l'ordinateur peut lire les fichiers et le courrier.
+
+## La suite : la version 2
+
+La version 2 est en cours de conception. J'ai dessiné deux versions et je les ai montrées à ma grand-mère : une qui ressemble à un ordinateur classique, et une en grand format, avec quelques gros boutons par écran. **Elle a préféré le grand format**, c'est donc celle que je construis.
+
+Prévu :
+
+- Un écran d'accueil avec ses photos, ses fichiers, ses jeux et ses applications.
+- Un courrier simple relié à son adresse, à la place du site de messagerie complet.
+- Un bouton d'aide qui m'envoie un mail avec une image de son écran.
+- Un message clair quand la box internet est débranchée.
+- La même interface sur sa tablette.
+
+Rien de tout ça n'est encore dans la version actuelle.
 
 ## Contenu
 
