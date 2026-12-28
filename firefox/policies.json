@@ -1,0 +1,28 @@
+{ "policies": {
+  "RequestedLocales": ["fr"],
+  "Homepage": { "URL": "about:home", "StartPage": "homepage" }, "ShowHomeButton": true,
+  "OverrideFirstRunPage": "", "OverridePostUpdatePage": "",
+  "DontCheckDefaultBrowser": true,
+  "DisableTelemetry": true, "DisableFirefoxStudies": true, "DisableFirefoxAccounts": true,
+  "DisablePrivateBrowsing": true,
+  "BlockAboutConfig": true, "BlockAboutAddons": true, "BlockAboutProfiles": true,
+  "FirefoxHome": { "Search": true, "TopSites": true, "SponsoredTopSites": false, "Highlights": false, "Pocket": false, "Stories": false, "SponsoredPocket": false, "SponsoredStories": false, "Snippets": false },
+  "NoDefaultBookmarks": true, "DisplayBookmarksToolbar": "always",
+  "Bookmarks": [],
+  "SearchEngines": { "Default": "DuckDuckGo France", "Add": [ { "Name": "DuckDuckGo France", "Method": "GET",
+    "URLTemplate": "https://duckduckgo.com/?q={searchTerms}&kl=fr-fr&kad=fr_FR",
+    "SuggestURLTemplate": "https://duckduckgo.com/ac/?q={searchTerms}&type=list&kl=fr-fr",
+    "IconURL": "https://duckduckgo.com/favicon.ico" } ] },
+  "Permissions": { "Notifications": { "BlockNewRequests": true, "Locked": true },
+                   "Location": { "BlockNewRequests": true, "Locked": true } },
+  "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false,
+                     "SkipOnboarding": true, "MoreFromMozilla": false },
+  "DNSOverHTTPS": { "Enabled": true, "ProviderURL": "https://dns.quad9.net/dns-query", "Fallback": true, "Locked": true },
+  "WebsiteFilter": { "Block": ["*://families.google.com/*"] },
+  "ExtensionSettings": {
+    "*": { "installation_mode": "blocked" },
+    "uBlock0@raymondhill.net": { "installation_mode": "force_installed",
+      "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi" },
+    "langpack-fr@firefox.mozilla.org": { "installation_mode": "allowed" }
+  }
+} }

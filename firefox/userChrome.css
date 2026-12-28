@@ -1,0 +1,6 @@
+#PanelUI-menu-button, #unified-extensions-button, #fxa-toolbar-menu-button, #sidebar-button,
+#firefox-view-button, #import-button, #alltabs-button, #toolbar-menubar, #context-take-screenshot,
+#context-inspect, #context-inspect-a11y, #context-viewsource, #toolbar-context-menu,
+.share-tab-url-item, #context_sendTabToDevice, #context-sendpagetodevice { display: none !important; }
+/* Le bloqueur de publicité fonctionne, mais son bouton est caché */
+#ublock0_raymondhill_net-BAP, [data-extensionid="uBlock0@raymondhill.net"] { display: none !important; }

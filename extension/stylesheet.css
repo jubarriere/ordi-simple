@@ -1,0 +1,8 @@
+.os-barre { background-color: #17222c; padding: 6px 12px; spacing: 4px; }
+.os-bouton { padding: 6px 10px; border-radius: 18px; }
+.os-bouton:hover, .os-bouton:focus { background-color: #3a4a58; }
+.os-coupe, .os-coupe:hover { background-color: #a3271f; }
+.os-date { color: #ffffff; font-size: 17px; font-weight: bold; padding: 0 12px; }
+.os-alerte { background-color: #b3261e; color: #ffffff; font-size: 24px; font-weight: bold; padding: 14px; }
+.os-ok { background-color: #1f6b45; }
+.os-nom { color: #ffffff; font-size: 17px; font-weight: bold; padding-top: 4px; }

@@ -1,0 +1,9 @@
+/* Firefox ne permet pas d'interdire ces pages : on les affiche vides */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"), url-prefix("about:about"),
+               url-prefix("about:policies"), url-prefix("about:support") {
+  :root, body { display: none !important; }
+}
+/* Bouton de personnalisation de la page d'accueil */
+@-moz-document url-prefix("about:home"), url-prefix("about:newtab") {
+  .personalizeButtonWrapper, .personalize-button, .customize-menu { display: none !important; }
+}

@@ -1,0 +1,17 @@
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.tabs.warnOnClose", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.download.folderList", 2);
+user_pref("zoom.minPercent", 100);
+user_pref("zoom.maxPercent", 100);
+user_pref("mousewheel.with_control.action", 1);
+user_pref("apz.allow_zooming", false);
+user_pref("browser.gesture.pinch.in", "");
+user_pref("browser.gesture.pinch.out", "");
+user_pref("browser.download.dir", "@DOSSIER@");
+user_pref("ui.key.menuAccessKeyFocuses", false);
+user_pref("intl.locale.requested", "fr");
+user_pref("intl.accept_languages", "fr-fr, fr");
+user_pref("extensions.autoDisableScopes", 0);
+user_pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", false);
