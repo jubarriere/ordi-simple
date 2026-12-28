@@ -38,7 +38,7 @@ C'est un seul script, pour Fedora Workstation (GNOME).
 Depuis ton compte administrateur :
 
 ```bash
-git clone https://github.com/TON-COMPTE/ordi-simple.git
+git clone https://github.com/jubarriere/ordi-simple.git
 cd ordi-simple
 cp config.exemple.sh config.sh
 nano config.sh

@@ -38,7 +38,7 @@ It is a single script for Fedora Workstation (GNOME). The interface is in French
 From your administrator account:
 
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/ordi-simple.git
+git clone https://github.com/jubarriere/ordi-simple.git
 cd ordi-simple
 cp config.exemple.sh config.sh
 nano config.sh
