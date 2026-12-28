@@ -4,11 +4,11 @@
 
 [Version française](docs/README.fr.md)
 
-![The desktop: large buttons at the bottom, date and weather at the top](docs/captures/bureau.png)
+![The desktop: large buttons at the bottom, date and weather at the top](docs/screenshots/desktop.png)
 
 My grandmother kept getting stuck in the settings of her computer. She only needs a few things: browse the web, read her mail, write, and find her files. So I turned a Chromebook into a computer that does exactly that, and nothing that can be broken by accident.
 
-It is a single script for Fedora Workstation (GNOME). The interface is in French.
+It is a single script for Fedora Workstation (GNOME). The code is in English. What appears on her screen is in French.
 
 ## What it does
 
@@ -25,7 +25,7 @@ It is a single script for Fedora Workstation (GNOME). The interface is in French
 
 | Internet | Write | My files |
 |---|---|---|
-| ![Firefox home page](docs/captures/internet.png) | ![Writing a recipe](docs/captures/ecrire.png) | ![The files folder](docs/captures/mes-fichiers.png) |
+| ![Firefox home page](docs/screenshots/internet.png) | ![Writing a recipe](docs/screenshots/writing.png) | ![The files folder](docs/screenshots/files.png) |
 
 ## Before you start
 
@@ -40,18 +40,72 @@ From your administrator account:
 ```bash
 git clone https://github.com/jubarriere/ordi-simple.git
 cd ordi-simple
-cp config.exemple.sh config.sh
+cp config.example.sh config.sh
 nano config.sh
 sudo bash install.sh
 ```
 
-In `config.sh`, choose the account name, text size, mail address and bookmarks. Then restart. You can run the script again at any time, for example after changing `config.sh`.
+Fill in `config.sh` as explained in [Configuration](#configuration) before running the last command. Then restart.
 
 To let the computer switch between several home Wi-Fi networks on its own (optional):
 
 ```bash
-sudo bash wifi/installer-wifi.sh
+sudo bash wifi/install-wifi.sh
 ```
+
+## Configuration
+
+All the settings are in `config.sh`. This file stays on your computer: it is never sent to GitHub.
+
+1. Create it from the example, then open it:
+
+   ```bash
+   cp config.example.sh config.sh
+   nano config.sh
+   ```
+
+2. Change the text between the quotes. Only `ACCOUNT` and `NAME` are required.
+3. Save with `Ctrl + O` then `Enter`, and quit with `Ctrl + X`.
+
+| Setting | What it changes | Example |
+|---|---|---|
+| `ACCOUNT` | Account name: lowercase, no accents or spaces | `"camille"` |
+| `NAME` | Name shown on screen | `"Camille"` |
+| `TEXT_SIZE` | Text size: `1.0` is normal, `1.5` is very large | `"1.25"` |
+| `MAIL` | Page opened by the Mail button | `"https://mail.google.com/"` |
+| `BOOKMARKS` | Firefox bookmarks bar, one per line | `"Weather\|https://meteofrance.com/"` |
+
+To add a bookmark, add a line between the parentheses, with the name, a vertical bar and the full address:
+
+```bash
+BOOKMARKS=(
+  "Météo|https://meteofrance.com/"
+  "Recettes|https://www.marmiton.org/"
+)
+```
+
+### Changing a setting later
+
+Log out of the simplified session, go back to your account, edit `config.sh`, run the script again, then restart:
+
+```bash
+cd ordi-simple
+nano config.sh
+sudo bash install.sh
+```
+
+If you only changed the bookmarks, `sudo bash install.sh firefox` is enough. Keep the same `ACCOUNT`: a different name creates a second account. `NAME` is only used when the account is created.
+
+### Settings outside `config.sh`
+
+| To change | Edit |
+|---|---|
+| Sites on the Firefox home page | `SHORTCUTS` in `install.sh` |
+| City for the weather (Paris) | Latitude, longitude and `Paris` in `extension/extension.js` |
+| Buttons at the bottom of the screen | `BUTTONS` at the top of `extension/extension.js` |
+| Search engine | `SearchEngines` in `firefox/policies.json` |
+
+Then run `sudo bash install.sh` again and restart.
 
 ## Getting back to your account
 
@@ -70,14 +124,14 @@ Press `Ctrl + Alt + Delete` and log out. On the login screen, click "Not listed?
 
 | Folder | Contents |
 |---|---|
-| `install.sh`, `config.exemple.sh` | The installer and its settings |
+| `install.sh`, `config.example.sh` | The installer and its settings |
 | `extension/` | The GNOME extension: buttons, date, weather |
-| `bureau/` | Desktop settings, locks and permissions |
+| `desktop/` | Desktop settings, locks and permissions |
 | `firefox/` | Firefox settings and appearance |
-| `ecrire/` | The blank page and LibreOffice settings |
+| `writer/` | The blank page and LibreOffice settings |
 | `wifi/` | Automatic Wi-Fi switching (optional) |
 
-To undo everything, see [docs/desinstaller.md](docs/desinstaller.md) (in French).
+To undo everything, see [docs/uninstall.md](docs/uninstall.md).
 
 ## Credits
 

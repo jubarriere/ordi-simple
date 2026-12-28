@@ -1,4 +1,4 @@
-# Fabrique la page blanche utilisée par « Écrire » (caractères de 16 points, en français).
+# Creates the blank page used by the "Écrire" button (16 pt text, French).
 import sys, zipfile
 ns = ' '.join('xmlns:%s="urn:oasis:names:tc:opendocument:xmlns:%s:1.0"' % (a, b) for a, b in
               [('office','office'),('text','text'),('style','style')])

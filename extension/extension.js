@@ -7,297 +7,298 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
-import * as FondMenu from 'resource:///org/gnome/shell/ui/backgroundMenu.js';
-import {MAIL} from './reglages.js';
+import * as DesktopMenu from 'resource:///org/gnome/shell/ui/backgroundMenu.js';
+import {MAIL} from './settings.js';
 
-const maison = GLib.get_home_dir();
-const BOUTONS = [
-  {nom: 'Internet', icone: 'internet', classes: ['org.mozilla.firefox', 'firefox'],
-   cmd: ['firefox', '--profile', `${maison}/.internet-firefox`]},
-  {nom: 'Courrier', icone: 'courrier', classes: ['courrier'],
-   cmd: ['firefox', '--new-instance', '--profile', `${maison}/.courrier-firefox`, '--name', 'courrier', '--class', 'courrier', MAIL]},
-  {nom: 'Écrire', icone: 'ecrire', classes: ['libreoffice-writer'], cmd: ['/usr/local/bin/ordi-simple-ecrire']},
-  {nom: 'Mes fichiers', icone: 'fichiers', dossier: 'Mes fichiers', classes: ['org.gnome.nautilus'], cmd: ['nautilus', '--new-window', `${maison}/Mes fichiers`]},
-  {nom: 'Capture', icone: 'capture', capture: true},
-  {nom: 'Couper le son', icone: 'muet', muet: true, direct: true, cmd: ['wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle']},
-  {nom: 'Moins fort', icone: 'moins', direct: true, cmd: ['wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', '10%-']},
-  {nom: 'Plus fort', icone: 'plus', direct: true, cmd: ['wpctl', 'set-volume', '-l', '1.0', '@DEFAULT_AUDIO_SINK@', '10%+']},
-  {nom: 'Éteindre', icone: 'eteindre', classes: [], cmd: ['gnome-session-quit', '--power-off']},
+const home = GLib.get_home_dir();
+// Button labels and on-screen messages are in French on purpose
+const BUTTONS = [
+  {label: 'Internet', icon: 'internet', classes: ['org.mozilla.firefox', 'firefox'],
+   cmd: ['firefox', '--profile', `${home}/.internet-firefox`]},
+  {label: 'Courrier', icon: 'mail', classes: ['mail'],
+   cmd: ['firefox', '--new-instance', '--profile', `${home}/.mail-firefox`, '--name', 'mail', '--class', 'mail', MAIL]},
+  {label: 'Écrire', icon: 'write', classes: ['libreoffice-writer'], cmd: ['/usr/local/bin/ordi-simple-write']},
+  {label: 'Mes fichiers', icon: 'files', folder: 'Mes fichiers', classes: ['org.gnome.nautilus'], cmd: ['nautilus', '--new-window', `${home}/Mes fichiers`]},
+  {label: 'Capture', icon: 'screenshot', screenshot: true},
+  {label: 'Couper le son', icon: 'mute', muted: true, direct: true, cmd: ['wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle']},
+  {label: 'Moins fort', icon: 'volume-down', direct: true, cmd: ['wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', '10%-']},
+  {label: 'Plus fort', icon: 'volume-up', direct: true, cmd: ['wpctl', 'set-volume', '-l', '1.0', '@DEFAULT_AUDIO_SINK@', '10%+']},
+  {label: 'Éteindre', icon: 'power', classes: [], cmd: ['gnome-session-quit', '--power-off']},
 ];
 
-const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-export default class Barre extends Extension {
+export default class Bar extends Extension {
   enable() {
-    this._liens = [];   // [objet, identifiant du signal]
-    this._minuteurs = [];
-    this._attente = new Map();
-    // Pas de vue d'ensemble à l'ouverture : on dit à GNOME qu'il n'y en a pas, le temps du démarrage.
-    // Ne jamais la fermer pendant le démarrage : un voile invisible resterait sur l'écran.
+    this._signals = [];   // [object, signal id]
+    this._timers = [];
+    this._pending = new Map();
+    // No overview at login: tell GNOME there is none while the session starts.
+    // Never close it during startup: an invisible layer would stay on screen and swallow clicks.
     if (Main.layoutManager._startingUp) {
-      this._sansVueDebut = true;
+      this._noOverviewAtStart = true;
       Main.sessionMode.hasOverview = false;
     }
-    this._barre = new St.BoxLayout({style_class: 'os-barre', reactive: true});
-    for (const b of BOUTONS) this._barre.add_child(this._bouton(b));
-    Main.layoutManager.addChrome(this._barre, {affectsStruts: true, trackFullscreen: true});
-    this._place = () => {
+    this._bar = new St.BoxLayout({style_class: 'os-bar', reactive: true});
+    for (const b of BUTTONS) this._bar.add_child(this._button(b));
+    Main.layoutManager.addChrome(this._bar, {affectsStruts: true, trackFullscreen: true});
+    this._reposition = () => {
       const m = Main.layoutManager.primaryMonitor;
-      if (!m || !this._barre) return;
-      this._barre.set_width(m.width);
-      const [, h] = this._barre.get_preferred_height(m.width);
-      this._barre.set_position(m.x, m.y + m.height - Math.ceil(h));
+      if (!m || !this._bar) return;
+      this._bar.set_width(m.width);
+      const [, h] = this._bar.get_preferred_height(m.width);
+      this._bar.set_position(m.x, m.y + m.height - Math.ceil(h));
     };
-    this._ecran = Main.layoutManager.connect('monitors-changed', this._place);
-    this._taille = this._barre.connect('notify::height', this._place);
-    this._place();
-    // Chaque ajout est indépendant : si l'un échoue, la barre reste utilisable
-    for (const f of ['_verrouille', '_horloge', '_son', '_batterie', '_fenetres'])
-      try { this[f](); } catch (e) { console.error(`barre: ${f}: ${e.message}`); }
+    this._monitorSignal = Main.layoutManager.connect('monitors-changed', this._reposition);
+    this._heightSignal = this._bar.connect('notify::height', this._reposition);
+    this._reposition();
+    // Each feature is independent: if one fails, the bar still works
+    for (const f of ['_lockDown', '_clock', '_sound', '_battery', '_windows'])
+      try { this[f](); } catch (e) { console.error(`bar: ${f}: ${e.message}`); }
   }
 
-  _verrouille() {
-    // Ni vue d'ensemble, ni recherche, ni liste d'applications
-    const sansVue = () => {
-      this._finDebut();
-      if (Main.overview.visible) Main.overview.hide();   // sans danger une fois le démarrage fini
+  _lockDown() {
+    // No overview, no search, no application list
+    const noOverview = () => {
+      this._endStartup();
+      if (Main.overview.visible) Main.overview.hide();   // safe once startup is complete
       for (const f of ['show', 'toggle', 'showApps']) Main.overview[f] = () => {};
       if (Main.overview._swipeTracker) Main.overview._swipeTracker.enabled = false;
     };
     if (Main.layoutManager._startingUp)
-      this._liens.push([Main.layoutManager, Main.layoutManager.connect('startup-complete', sansVue)]);
-    else sansVue();
-    // Ni menu du bureau, ni menus en haut (l'heure, la batterie et le Wi-Fi restent affichés)
-    FondMenu.BackgroundMenu.prototype.open = function () {};
-    const haut = Main.panel.statusArea;
-    this._caches = Object.entries(haut)
-      .filter(([nom, b]) => !['dateMenu', 'quickSettings'].includes(nom) && b?.container)
+      this._signals.push([Main.layoutManager, Main.layoutManager.connect('startup-complete', noOverview)]);
+    else noOverview();
+    // No desktop menu and no top bar menus (time, battery and Wi-Fi stay visible)
+    DesktopMenu.BackgroundMenu.prototype.open = function () {};
+    const top = Main.panel.statusArea;
+    this._hidden = Object.entries(top)
+      .filter(([label, b]) => !['dateMenu', 'quickSettings'].includes(label) && b?.container)
       .map(([, b]) => b.container);
-    for (const c of this._caches) c.hide();
-    haut.dateMenu?.setSensitive?.(false);
-    haut.quickSettings?.setSensitive?.(false);
+    for (const c of this._hidden) c.hide();
+    top.dateMenu?.setSensitive?.(false);
+    top.quickSettings?.setSensitive?.(false);
   }
 
-  _finDebut() {
-    if (this._sansVueDebut) Main.sessionMode.hasOverview = true;
-    this._sansVueDebut = false;
+  _endStartup() {
+    if (this._noOverviewAtStart) Main.sessionMode.hasOverview = true;
+    this._noOverviewAtStart = false;
   }
 
-  // Date en toutes lettres et météo de Paris, en haut de l'écran
-  _horloge() {
+  // Full date and Paris weather at the top of the screen
+  _clock() {
     this._date = new St.Label({style_class: 'os-date', y_align: Clutter.ActorAlign.CENTER});
     Main.panel._centerBox.add_child(this._date);
     Main.panel.statusArea.dateMenu?.container.hide();
-    const maj = () => {
+    const update = () => {
       const d = GLib.DateTime.new_now_local(), h = d.get_hour();
-      const j = JOURS[d.get_day_of_week() - 1], n = d.get_day_of_month();
-      // La météo disparaît si elle date de plus de 2 heures (plus d'internet)
-      const t = this._meteo && GLib.get_monotonic_time() - this._meteo.quand < 7.2e9 ? `   •   ${this._meteo.texte}` : '';
-      this._date.text = `${j[0].toUpperCase()}${j.slice(1)} ${n === 1 ? '1er' : n} ${MOIS[d.get_month() - 1]} ${d.get_year()}   •   ${h} h ${String(d.get_minute()).padStart(2, '0')}${t}`;
+      const j = DAYS[d.get_day_of_week() - 1], n = d.get_day_of_month();
+      // Hide the weather when it is more than 2 hours old (no internet)
+      const t = this._weather && GLib.get_monotonic_time() - this._weather.time < 7.2e9 ? `   •   ${this._weather.text}` : '';
+      this._date.text = `${j[0].toUpperCase()}${j.slice(1)} ${n === 1 ? '1er' : n} ${MONTHS[d.get_month() - 1]} ${d.get_year()}   •   ${h} h ${String(d.get_minute()).padStart(2, '0')}${t}`;
       return GLib.SOURCE_CONTINUE;
     };
-    maj();
-    this._minuteurs.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, maj));
-    // Météo : toutes les 20 minutes, ou chaque minute tant qu'elle n'est pas reçue
-    let tour = 0;
-    const demande = () => {
-      if (tour++ % 20 === 0 || !this._meteo) this._chercheMeteo(maj);
+    update();
+    this._timers.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, update));
+    // Weather: every 20 minutes, or every minute until it is received
+    let count = 0;
+    const request = () => {
+      if (count++ % 20 === 0 || !this._weather) this._fetchWeather(update);
       return GLib.SOURCE_CONTINUE;
     };
-    demande();
-    this._minuteurs.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, demande));
+    request();
+    this._timers.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, request));
   }
 
-  _chercheMeteo(fini) {
+  _fetchWeather(done) {
     const p = Gio.Subprocess.new(['curl', '-fsS', '-m', '15',
       'https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&current=temperature_2m,weather_code&timezone=Europe%2FParis'],
       Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
     p.communicate_utf8_async(null, null, (_p, res) => {
       try {
-        const [, sortie] = p.communicate_utf8_finish(res);
+        const [, output] = p.communicate_utf8_finish(res);
         if (!this._date || !p.get_successful()) return;
-        const c = JSON.parse(sortie).current, k = c.weather_code;
-        const ciel = k <= 1 ? 'beau temps' : k === 2 ? 'éclaircies' : k === 3 ? 'nuageux' : k <= 48 ? 'brouillard'
+        const c = JSON.parse(output).current, k = c.weather_code;
+        const sky = k <= 1 ? 'beau temps' : k === 2 ? 'éclaircies' : k === 3 ? 'nuageux' : k <= 48 ? 'brouillard'
           : k <= 57 ? 'bruine' : k <= 67 ? 'pluie' : k <= 77 ? 'neige' : k <= 82 ? 'averses' : k <= 86 ? 'averses de neige' : 'orage';
-        this._meteo = {texte: `Paris : ${Math.round(c.temperature_2m) || 0}°, ${ciel}`, quand: GLib.get_monotonic_time()};
-        fini();
-      } catch (e) { console.error(`barre: météo: ${e.message}`); }
+        this._weather = {text: `Paris : ${Math.round(c.temperature_2m) || 0}°, ${sky}`, time: GLib.get_monotonic_time()};
+        done();
+      } catch (e) { console.error(`bar: weather: ${e.message}`); }
     });
   }
 
-  // Le bouton « Couper le son » montre si le son est coupé
-  _son() {
-    const mix = Volume.getMixerControl();
-    let sortie = null, id = 0;
-    const maj = () => this._montreMuet(!!sortie?.is_muted);
-    const change = () => {
-      if (sortie && id) sortie.disconnect(id);
-      sortie = mix.get_default_sink();
-      id = sortie ? sortie.connect('notify::is-muted', maj) : 0;
-      maj();
+  // The mute button shows whether the sound is off
+  _sound() {
+    const mixer = Volume.getMixerControl();
+    let output = null, id = 0;
+    const update = () => this._showMuted(!!output?.is_muted);
+    const onChange = () => {
+      if (output && id) output.disconnect(id);
+      output = mixer.get_default_sink();
+      id = output ? output.connect('notify::is-muted', update) : 0;
+      update();
     };
-    this._finSon = () => { if (sortie && id) sortie.disconnect(id); };
-    this._liens.push([mix, mix.connect('default-sink-changed', change)], [mix, mix.connect('state-changed', change)]);
-    change();
+    this._stopSound = () => { if (output && id) output.disconnect(id); };
+    this._signals.push([mixer, mixer.connect('default-sink-changed', onChange)], [mixer, mixer.connect('state-changed', onChange)]);
+    onChange();
   }
 
-  _montreMuet(muet) {
-    const b = this._muet;
+  _showMuted(muted) {
+    const b = this._muteButton;
     if (!b) return;
-    b.nom.text = muet ? 'Remettre le son' : 'Couper le son';
-    b.bouton.accessible_name = b.nom.text;
-    if (muet) b.bouton.add_style_class_name('os-coupe'); else b.bouton.remove_style_class_name('os-coupe');
+    b.label.text = muted ? 'Remettre le son' : 'Couper le son';
+    b.button.accessible_name = b.label.text;
+    if (muted) b.button.add_style_class_name('os-muted'); else b.button.remove_style_class_name('os-muted');
   }
 
-  // Grand message rouge quand il faut brancher le chargeur
-  _batterie() {
-    this._alerte = new St.BoxLayout({style_class: 'os-alerte', visible: false});
-    this._alerte.add_child(new St.Label({text: 'La batterie est faible : branchez le chargeur', x_expand: true, x_align: Clutter.ActorAlign.CENTER}));
-    Main.layoutManager.addChrome(this._alerte, {affectsStruts: false});
+  // Large red message when the charger must be plugged in
+  _battery() {
+    this._alert = new St.BoxLayout({style_class: 'os-alert', visible: false});
+    this._alert.add_child(new St.Label({text: 'La batterie est faible : branchez le chargeur', x_expand: true, x_align: Clutter.ActorAlign.CENTER}));
+    Main.layoutManager.addChrome(this._alert, {affectsStruts: false});
     this._up = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, null,
       'org.freedesktop.UPower', '/org/freedesktop/UPower/devices/DisplayDevice', 'org.freedesktop.UPower.Device', null);
-    const lit = n => this._up.get_cached_property(n)?.deepUnpack();
-    const maj = () => this._montreBatterie(lit('IsPresent'), lit('Percentage'), lit('State'));
-    this._liens.push([this._up, this._up.connect('g-properties-changed', maj)]);
-    maj();
+    const read = n => this._up.get_cached_property(n)?.deepUnpack();
+    const update = () => this._showBattery(read('IsPresent'), read('Percentage'), read('State'));
+    this._signals.push([this._up, this._up.connect('g-properties-changed', update)]);
+    update();
   }
 
-  _montreBatterie(presente, pourcent, etat) {
-    const a = this._alerte, m = Main.layoutManager.primaryMonitor;
-    a.visible = !!presente && etat === 2 && pourcent <= 20;   // 2 = sur batterie
+  _showBattery(present, percent, state) {
+    const a = this._alert, m = Main.layoutManager.primaryMonitor;
+    a.visible = !!present && state === 2 && percent <= 20;   // 2 = running on battery
     if (!a.visible || !m) return;
     a.set_width(m.width);
     a.set_position(m.x, m.y + Main.panel.height);
   }
 
-  // Les fenêtres s'ouvrent toujours en grand
-  _fenetres() {
-    this._liens.push([global.display, global.display.connect_after('window-created', (_d, f) => {
+  // Windows always open maximized
+  _windows() {
+    this._signals.push([global.display, global.display.connect_after('window-created', (_d, f) => {
       if (f.get_window_type() !== Meta.WindowType.NORMAL) return;
-      this._minuteurs.push(GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+      this._timers.push(GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
         try {
           if (f.get_compositor_private() && f.can_maximize())
             if (Meta.MaximizeFlags && f.get_maximized) f.maximize(Meta.MaximizeFlags.BOTH); else f.maximize();
-        } catch (e) { console.error(`barre: fenêtre: ${e.message}`); }
+        } catch (e) { console.error(`bar: window: ${e.message}`); }
         return GLib.SOURCE_REMOVE;
       }));
     })]);
   }
 
-  _bouton(b) {
-    const boite = new St.BoxLayout({x_align: Clutter.ActorAlign.CENTER});
-    boite.layout_manager.orientation = Clutter.Orientation.VERTICAL;
-    boite.add_child(new St.Icon({
-      gicon: Gio.icon_new_for_string(`${this.path}/${b.icone}.svg`),
+  _button(b) {
+    const box = new St.BoxLayout({x_align: Clutter.ActorAlign.CENTER});
+    box.layout_manager.orientation = Clutter.Orientation.VERTICAL;
+    box.add_child(new St.Icon({
+      gicon: Gio.icon_new_for_string(`${this.path}/${b.icon}.svg`),
       icon_size: 68, x_align: Clutter.ActorAlign.CENTER}));
-    const nom = new St.Label({text: b.nom, style_class: 'os-nom', x_align: Clutter.ActorAlign.CENTER});
-    boite.add_child(nom);
-    const bouton = new St.Button({style_class: 'os-bouton', child: boite, can_focus: true,
-      accessible_name: b.nom, x_expand: true, x_align: Clutter.ActorAlign.CENTER});
-    bouton.connect('clicked', () => this._ouvre(b));
-    if (b.muet) this._muet = {bouton, nom};
-    return bouton;
+    const label = new St.Label({text: b.label, style_class: 'os-label', x_align: Clutter.ActorAlign.CENTER});
+    box.add_child(label);
+    const button = new St.Button({style_class: 'os-button', child: box, can_focus: true,
+      accessible_name: b.label, x_expand: true, x_align: Clutter.ActorAlign.CENTER});
+    button.connect('clicked', () => this._open(b));
+    if (b.muted) this._muteButton = {button, label};
+    return button;
   }
 
-  _ouvre(b) {
-    if (b.capture) { this._capture(); return; }
-    if (b.direct) { this._lance(b); return; }
+  _open(b) {
+    if (b.screenshot) { this._screenshot(); return; }
+    if (b.direct) { this._launch(b); return; }
     const f = global.get_window_actors().map(a => a.meta_window)
       .filter(w => b.classes.includes((w.get_wm_class() ?? '').toLowerCase()) && !w.skip_taskbar)
       .sort((x, y) => y.get_user_time() - x.get_user_time())[0];
-    if (f && b.dossier && f.title !== b.dossier) {
-      // Ailleurs que dans « Mes fichiers » : on y revient dans une fenêtre neuve
-      const vieilles = global.get_window_actors().map(a => a.meta_window)
+    if (f && b.folder && f.title !== b.folder) {
+      // Browsing another folder: go back to "Mes fichiers" in a new window
+      const oldWindows = global.get_window_actors().map(a => a.meta_window)
         .filter(w => b.classes.includes((w.get_wm_class() ?? '').toLowerCase()));
-      this._lance(b);
-      this._minuteurs.push(GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
-        const reste = global.get_window_actors().map(a => a.meta_window);
-        for (const w of vieilles) if (reste.includes(w)) w.delete(global.get_current_time());
+      this._launch(b);
+      this._timers.push(GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+        const remaining = global.get_window_actors().map(a => a.meta_window);
+        for (const w of oldWindows) if (remaining.includes(w)) w.delete(global.get_current_time());
         return GLib.SOURCE_REMOVE;
       }));
       return;
     }
     if (f) { Main.activateWindow(f); return; }
-    // Évite d'ouvrir dix fenêtres si on clique plusieurs fois pendant le chargement
+    // Avoid opening ten windows when the button is clicked repeatedly while loading
     const t = GLib.get_monotonic_time();
-    if (t - (this._attente.get(b.nom) ?? -1e9) < 8e6) return;
-    this._attente.set(b.nom, t);
-    this._lance(b);
+    if (t - (this._pending.get(b.label) ?? -1e9) < 8e6) return;
+    this._pending.set(b.label, t);
+    this._launch(b);
   }
 
-  // Photographie l'écran et range l'image dans « Mes fichiers »
-  _capture() {
-    if (this._enCours) return;
-    this._enCours = true;
-    const fin = (texte, ok) => { this._enCours = false; this._message(texte, ok); };
+  // Take a screenshot and save it in "Mes fichiers"
+  _screenshot() {
+    if (this._busy) return;
+    this._busy = true;
+    const finish = (text, ok) => { this._busy = false; this._message(text, ok); };
     try {
       const d = GLib.DateTime.new_now_local();
-      const jour = d.get_day_of_month() === 1 ? '1er' : d.get_day_of_month();
-      const deux = n => String(n).padStart(2, '0');
-      const dossier = `${maison}/Mes fichiers`;
-      GLib.mkdir_with_parents(dossier, 0o755);
-      const f = Gio.File.new_for_path(`${dossier}/Capture du ${jour} ${MOIS[d.get_month() - 1]} ${d.get_year()} à ${d.get_hour()}h${deux(d.get_minute())} et ${deux(d.get_second())}s.png`);
-      const flux = f.replace(null, false, Gio.FileCreateFlags.NONE, null);
-      new Shell.Screenshot().screenshot(false, flux, (o, res) => {
+      const day = d.get_day_of_month() === 1 ? '1er' : d.get_day_of_month();
+      const pad = n => String(n).padStart(2, '0');
+      const folder = `${home}/Mes fichiers`;
+      GLib.mkdir_with_parents(folder, 0o755);
+      const f = Gio.File.new_for_path(`${folder}/Capture du ${day} ${MONTHS[d.get_month() - 1]} ${d.get_year()} à ${d.get_hour()}h${pad(d.get_minute())} et ${pad(d.get_second())}s.png`);
+      const stream = f.replace(null, false, Gio.FileCreateFlags.NONE, null);
+      new Shell.Screenshot().screenshot(false, stream, (o, res) => {
         try {
           o.screenshot_finish(res);
-          flux.close(null);
-          fin('Capture enregistrée dans « Mes fichiers »', true);
+          stream.close(null);
+          finish('Capture enregistrée dans « Mes fichiers »', true);
         } catch (e) {
-          console.error(`barre: capture: ${e.message}`);
-          try { flux.close(null); f.delete(null); } catch {}
-          fin("La capture n'a pas marché", false);
+          console.error(`bar: screenshot: ${e.message}`);
+          try { stream.close(null); f.delete(null); } catch {}
+          finish("La capture n'a pas marché", false);
         }
       });
-    } catch (e) { console.error(`barre: capture: ${e.message}`); fin("La capture n'a pas marché", false); }
+    } catch (e) { console.error(`bar: screenshot: ${e.message}`); finish("La capture n'a pas marché", false); }
   }
 
-  // Petit message affiché 4 secondes sous la barre du haut
-  _message(texte, ok) {
-    if (!this._barre) return;
+  // Short message shown for 4 seconds below the top bar
+  _message(text, ok) {
+    if (!this._bar) return;
     this._info?.destroy();
     const m = Main.layoutManager.primaryMonitor;
-    const info = new St.BoxLayout({style_class: ok ? 'os-alerte os-ok' : 'os-alerte'});
-    info.add_child(new St.Label({text: texte, x_expand: true, x_align: Clutter.ActorAlign.CENTER}));
+    const info = new St.BoxLayout({style_class: ok ? 'os-alert os-ok' : 'os-alert'});
+    info.add_child(new St.Label({text: text, x_expand: true, x_align: Clutter.ActorAlign.CENTER}));
     Main.layoutManager.addChrome(info, {affectsStruts: false});
     info.set_width(m.width);
     info.set_position(m.x, m.y + Main.panel.height);
     this._info = info;
-    this._minuteurs.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
+    this._timers.push(GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
       if (this._info === info) { info.destroy(); this._info = null; }
       return GLib.SOURCE_REMOVE;
     }));
   }
 
-  _lance(b) {
+  _launch(b) {
     try { Gio.Subprocess.new(b.cmd, Gio.SubprocessFlags.NONE); }
-    catch (e) { console.error(`barre: ${b.nom}: ${e.message}`); }
+    catch (e) { console.error(`bar: ${b.label}: ${e.message}`); }
   }
 
   disable() {
-    this._finDebut();
-    this._finSon?.();
-    for (const [o, id] of this._liens) o.disconnect(id);
-    for (const id of this._minuteurs) if (GLib.MainContext.default().find_source_by_id(id)) GLib.source_remove(id);
+    this._endStartup();
+    this._stopSound?.();
+    for (const [o, id] of this._signals) o.disconnect(id);
+    for (const id of this._timers) if (GLib.MainContext.default().find_source_by_id(id)) GLib.source_remove(id);
     this._date?.destroy();
-    this._alerte?.destroy();
+    this._alert?.destroy();
     this._info?.destroy();
     this._info = null;
-    this._meteo = this._date = this._alerte = this._up = this._muet = this._finSon = null;
+    this._weather = this._date = this._alert = this._up = this._muteButton = this._stopSound = null;
     Main.panel.statusArea.dateMenu?.container.show();
     for (const f of ['show', 'toggle', 'showApps']) delete Main.overview[f];
     if (Main.overview._swipeTracker) Main.overview._swipeTracker.enabled = true;
-    delete FondMenu.BackgroundMenu.prototype.open;
+    delete DesktopMenu.BackgroundMenu.prototype.open;
     Main.panel.statusArea.dateMenu?.setSensitive(true);
     Main.panel.statusArea.quickSettings?.setSensitive(true);
-    Main.layoutManager.disconnect(this._ecran);
-    for (const c of this._caches ?? []) c.show();
-    this._caches = null;
-    Main.layoutManager.removeChrome(this._barre);
-    this._barre.disconnect(this._taille);
-    this._barre.destroy();
-    this._barre = null;
-    this._attente = null;
+    Main.layoutManager.disconnect(this._monitorSignal);
+    for (const c of this._hidden ?? []) c.show();
+    this._hidden = null;
+    Main.layoutManager.removeChrome(this._bar);
+    this._bar.disconnect(this._heightSignal);
+    this._bar.destroy();
+    this._bar = null;
+    this._pending = null;
   }
 }

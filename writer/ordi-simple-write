@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Opens a new text, already named with the date, in "Mes fichiers"
+M=/usr/local/share/ordi-simple/template.odt
+D="$HOME/Mes fichiers"; mkdir -p "$D"
+for f in "$D"/Texte\ du\ *.odt; do [[ -f "$f" ]] && cmp -s "$f" "$M" && rm -f "$f"; done   # pages left empty
+f="$D/Texte du $(LC_TIME=fr_FR.UTF-8 date '+%-d %B %Y à %-Hh%M').odt"
+[[ -e "$f" ]] || install -m 644 "$M" "$f"
+exec libreoffice --nologo --writer "$f"

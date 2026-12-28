@@ -4,11 +4,11 @@
 
 [English version](../README.md)
 
-![Le bureau : gros boutons en bas, date et météo en haut](captures/bureau.png)
+![Le bureau : gros boutons en bas, date et météo en haut](screenshots/desktop.png)
 
 Ma grand-mère se retrouvait régulièrement bloquée dans les réglages de son ordinateur. Elle n'a besoin que de quelques choses : aller sur Internet, lire son courrier, écrire et retrouver ses fichiers. J'ai donc transformé un Chromebook en ordinateur qui fait exactement ça, et rien qui puisse se dérégler par accident.
 
-C'est un seul script, pour Fedora Workstation (GNOME).
+C'est un seul script, pour Fedora Workstation (GNOME). Le code est en anglais. Ce qui s'affiche sur son écran est en français.
 
 ## Ce que ça fait
 
@@ -25,7 +25,7 @@ C'est un seul script, pour Fedora Workstation (GNOME).
 
 | Internet | Écrire | Mes fichiers |
 |---|---|---|
-| ![Page d'accueil de Firefox](captures/internet.png) | ![Une recette en cours d'écriture](captures/ecrire.png) | ![Le dossier de fichiers](captures/mes-fichiers.png) |
+| ![Page d'accueil de Firefox](screenshots/internet.png) | ![Une recette en cours d'écriture](screenshots/writing.png) | ![Le dossier de fichiers](screenshots/files.png) |
 
 ## Avant de commencer
 
@@ -40,18 +40,72 @@ Depuis ton compte administrateur :
 ```bash
 git clone https://github.com/jubarriere/ordi-simple.git
 cd ordi-simple
-cp config.exemple.sh config.sh
+cp config.example.sh config.sh
 nano config.sh
 sudo bash install.sh
 ```
 
-Dans `config.sh`, choisis le nom du compte, la taille du texte, l'adresse du courrier et les favoris. Redémarre ensuite. Tu peux relancer le script quand tu veux, par exemple après avoir modifié `config.sh`.
+Remplis `config.sh` comme expliqué dans [Configurer](#configurer) avant de lancer la dernière commande. Redémarre ensuite.
 
 Pour que l'ordinateur passe tout seul d'un Wi-Fi de la maison à l'autre (facultatif) :
 
 ```bash
-sudo bash wifi/installer-wifi.sh
+sudo bash wifi/install-wifi.sh
 ```
+
+## Configurer
+
+Tous les réglages sont dans `config.sh`. Ce fichier reste sur ton ordinateur : il n'est jamais envoyé sur GitHub.
+
+1. Crée-le à partir de l'exemple, puis ouvre-le :
+
+   ```bash
+   cp config.example.sh config.sh
+   nano config.sh
+   ```
+
+2. Change le texte entre les guillemets. Seuls `ACCOUNT` et `NAME` sont obligatoires.
+3. Enregistre avec `Ctrl + O` puis `Entrée`, et quitte avec `Ctrl + X`.
+
+| Réglage | Ce qu'il change | Exemple |
+|---|---|---|
+| `ACCOUNT` | Nom du compte : en minuscules, sans accent ni espace | `"camille"` |
+| `NAME` | Nom affiché à l'écran | `"Camille"` |
+| `TEXT_SIZE` | Taille du texte : `1.0` = normal, `1.5` = très grand | `"1.25"` |
+| `MAIL` | Page ouverte par le bouton Courrier | `"https://mail.google.com/"` |
+| `BOOKMARKS` | Barre de favoris de Firefox, un par ligne | `"Météo\|https://meteofrance.com/"` |
+
+Pour ajouter un favori, ajoute une ligne entre les parenthèses, avec le nom, une barre verticale et l'adresse complète :
+
+```bash
+BOOKMARKS=(
+  "Météo|https://meteofrance.com/"
+  "Recettes|https://www.marmiton.org/"
+)
+```
+
+### Changer un réglage plus tard
+
+Ferme la session simplifiée, reviens sur ton compte, modifie `config.sh`, relance le script, puis redémarre :
+
+```bash
+cd ordi-simple
+nano config.sh
+sudo bash install.sh
+```
+
+Si tu as seulement changé les favoris, `sudo bash install.sh firefox` suffit. Garde le même `ACCOUNT` : un autre nom crée un deuxième compte. `NAME` ne sert qu'à la création du compte.
+
+### Réglages en dehors de `config.sh`
+
+| Pour changer | Modifie |
+|---|---|
+| Les sites de la page d'accueil de Firefox | `SHORTCUTS` dans `install.sh` |
+| La ville de la météo (Paris) | La latitude, la longitude et `Paris` dans `extension/extension.js` |
+| Les boutons du bas de l'écran | `BUTTONS` au début de `extension/extension.js` |
+| Le moteur de recherche | `SearchEngines` dans `firefox/policies.json` |
+
+Relance ensuite `sudo bash install.sh` et redémarre.
 
 ## Revenir sur ton compte
 
@@ -69,15 +123,15 @@ Fais `Ctrl + Alt + Suppr` et ferme la session. Sur l'écran de connexion, clique
 
 | Dossier | Contenu |
 |---|---|
-| `install.sh`, `config.exemple.sh` | L'installateur et ses réglages |
+| `install.sh`, `config.example.sh` | L'installateur et ses réglages |
 | `extension/` | L'extension GNOME : boutons, date, météo |
-| `bureau/` | Réglages du bureau, verrous et droits |
+| `desktop/` | Réglages du bureau, verrous et droits |
 | `firefox/` | Réglages et apparence de Firefox |
-| `ecrire/` | La page blanche et les réglages de LibreOffice |
+| `writer/` | La page blanche et les réglages de LibreOffice |
 | `wifi/` | Changement automatique de Wi-Fi (facultatif) |
 
-Pour tout enlever : [desinstaller.md](desinstaller.md).
+Pour tout enlever : [uninstall.md](uninstall.md).
 
 ## Crédits
 
-Météo : [Open-Meteo](https://open-meteo.com/). Fait par Julie Barrière. [Licence MIT](../LICENSE).
+Météo : [Open-Meteo](https://open-meteo.com/). Firmware du Chromebook : [MrChromebox](https://docs.mrchromebox.tech/). Guides de démontage : [iFixit](https://www.ifixit.com/). Fait par Julie Barrière. [Licence MIT](../LICENSE).

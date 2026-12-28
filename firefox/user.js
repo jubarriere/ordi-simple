@@ -9,7 +9,7 @@ user_pref("mousewheel.with_control.action", 1);
 user_pref("apz.allow_zooming", false);
 user_pref("browser.gesture.pinch.in", "");
 user_pref("browser.gesture.pinch.out", "");
-user_pref("browser.download.dir", "@DOSSIER@");
+user_pref("browser.download.dir", "@FOLDER@");
 user_pref("ui.key.menuAccessKeyFocuses", false);
 user_pref("intl.locale.requested", "fr");
 user_pref("intl.accept_languages", "fr-fr, fr");

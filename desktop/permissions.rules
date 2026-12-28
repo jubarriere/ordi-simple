@@ -1,10 +1,10 @@
 polkit.addRule(function(action, subject) {
-  if (subject.user !== "@COMPTE@") return polkit.Result.NOT_HANDLED;
-  var bloque = ["org.freedesktop.packagekit.", "org.freedesktop.accounts.", "org.freedesktop.Flatpak.",
+  if (subject.user !== "@ACCOUNT@") return polkit.Result.NOT_HANDLED;
+  var blocked = ["org.freedesktop.packagekit.", "org.freedesktop.accounts.", "org.freedesktop.Flatpak.",
     "org.gnome.controlcenter.", "org.freedesktop.hostname1.", "org.freedesktop.locale1.", "org.freedesktop.timedate1.",
     "org.freedesktop.fwupd.", "com.endlessm.ParentalControls.", "org.freedesktop.MalcontentControl.",
     "org.freedesktop.NetworkManager.settings.modify.", "org.freedesktop.NetworkManager.enable-disable-"];
-  for (var i = 0; i < bloque.length; i++)
-    if (action.id.indexOf(bloque[i]) === 0) return polkit.Result.NO;
+  for (var i = 0; i < blocked.length; i++)
+    if (action.id.indexOf(blocked[i]) === 0) return polkit.Result.NO;
   return polkit.Result.NOT_HANDLED;
 });
